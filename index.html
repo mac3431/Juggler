@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<title>저글러 설정 추측</title>
+<style>
+  /* 글씨와 버튼 크기가 화면 높이에 맞춰 자동으로 커지고 작아집니다 */
+  html { font-size: clamp(8px, 3.1vh, 16px); }
+  @supports (height: 1svh) { html { font-size: clamp(8px, 3.1svh, 16px); } }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; height: 100vh; height: 100dvh; overflow: hidden;
+    padding: .3rem max(.35rem, env(safe-area-inset-right)) .3rem max(.35rem, env(safe-area-inset-left));
+    font-family: system-ui, -apple-system, "Noto Sans KR", "Noto Sans JP", sans-serif;
+    background: #0b0b0c; color: #e6e8ea;
+  }
+  button { touch-action: manipulation; font-family: inherit; cursor: pointer; user-select: none; -webkit-user-select: none; }
+  .jp { font-size: .78em; font-weight: normal; opacity: .75; }
+
+  /* ===== 메탈 프레임 ===== */
+  .frame {
+    height: 100%; border-radius: 1.6rem; padding: .45rem;
+    background: linear-gradient(160deg, #b9bcc0 0%, #6d7075 18%, #3b3d41 50%, #6d7075 82%, #a7aaae 100%);
+    box-shadow: 0 0 0 1px #000, inset 0 1px 1px #fff8;
+  }
+  .panel {
+    height: 100%; border-radius: 1.25rem; padding: .45rem .7rem .5rem;
+    display: flex; flex-direction: column; gap: .4rem;
+    background:
+      repeating-linear-gradient(45deg, #ffffff06 0 2px, transparent 2px 4px),
+      repeating-linear-gradient(-45deg, #00000040 0 2px, transparent 2px 4px),
+      linear-gradient(#1d1e20, #141516);
+    box-shadow: inset 0 0 0 1px #000, inset 0 2px 6px #000c;
+  }
+
+  /* ===== 맨 위 줄 ===== */
+  .top { flex: none; display: flex; align-items: center; gap: .6rem; height: 2.9rem; }
+  .pills { display: flex; gap: .4rem; flex: 1; min-width: 0; }
+  .pill {
+    position: relative; height: 2.1rem; min-width: 6.4rem; padding: 0 .7rem 0 2.5rem;
+    border-radius: 1.05rem; border: 1px solid #000;
+    background: repeating-linear-gradient(45deg, #2a2b2e 0 2px, #222326 2px 4px);
+    box-shadow: inset 0 1px 3px #000;
+    color: #8f949a; font-size: .78rem; font-weight: bold; line-height: 1; text-align: left;
+    display: flex; flex-direction: column; align-items: flex-start; justify-content: center; white-space: nowrap;
+  }
+  .pill::before {
+    content: ""; position: absolute; left: .15rem; top: .15rem; width: 1.8rem; height: 1.8rem; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #9a9da2, #4a4c50 70%);
+    box-shadow: 0 1px 2px #000; transition: background .2s, box-shadow .2s;
+  }
+  .pill.on { color: #3ff3e0; }
+  .pill.on::before { background: radial-gradient(circle at 35% 30%, #c6fff8, #20c9b6 70%); box-shadow: 0 0 .6rem #2de0d0; }
+  .pill:disabled { opacity: .35; }
+  .pill small { display: block; font-size: .58rem; font-weight: normal; margin-top: .1rem; }
+
+  .icons { display: flex; gap: .55rem; flex: none; }
+  .ibtn {
+    width: 2.7rem; height: 2.7rem; border-radius: 50%; border: 1px solid #000;
+    background: radial-gradient(circle at 50% 35%, #2e3033, #151617 75%);
+    box-shadow: 0 0 0 2px #2a2b2e, 0 2px 4px #000;
+    color: #34e6d6; font-size: 1.35rem; font-weight: bold; display: grid; place-items: center;
+    text-shadow: 0 0 .4rem #2de0d099;
+  }
+  .ibtn svg { width: 1.3rem; height: 1.3rem; filter: drop-shadow(0 0 .25rem #2de0d099); }
+  .ibtn:active { filter: brightness(1.4); }
+
+  .pm { display: flex; flex: none; }
+  .pm button {
+    width: 2.7rem; height: 2.7rem; border-radius: 50%; border: 2px solid #1f8f84;
+    background: radial-gradient(circle at 50% 35%, #26282b, #121314 75%);
+    color: #2e6f69; font-size: 1.6rem; line-height: 1; display: grid; place-items: center;
+  }
+  .pm button + button { margin-left: -.2rem; }
+  .pm button.on { color: #c6fff8; border-color: #3ff3e0; box-shadow: 0 0 .7rem #2de0d0, inset 0 0 .4rem #2de0d066; }
+  .pm.minus-on button.on { border-color: #ff6b6b; color: #ffd0d0; box-shadow: 0 0 .7rem #ff5a5a, inset 0 0 .4rem #ff5a5a66; }
+
+  /* ===== MODE 줄 ===== */
+  .modes { flex: none; display: grid; grid-template-columns: 1fr 1fr .9fr; gap: .55rem; height: 2.3rem; }
+  .mode {
+    border-radius: .45rem; border: 1px solid #000;
+    background: linear-gradient(#45474c, #2c2e32);
+    box-shadow: inset 0 1px 0 #ffffff22, 0 1px 2px #000;
+    color: #9aa0a6; font-size: .95rem; font-weight: bold; letter-spacing: .02em; white-space: nowrap;
+  }
+  .mode .jp { font-size: .62rem; margin-left: .15rem; }
+  .mode.on { color: #4ff6e4; background: linear-gradient(#2b3a3c, #1b2526); text-shadow: 0 0 .5rem #2de0d0; box-shadow: inset 0 0 0 1px #2de0d066, 0 0 .5rem #2de0d044; }
+  .mode:disabled { opacity: .35; }
+  .mode.undo { color: #e6e8ea; }
+
+  /* ===== LCD ===== */
+  .lcd {
+    flex: 1; min-height: 0; border-radius: .25rem; padding: .3rem .6rem;
+    background: linear-gradient(#cdd1bd, #b9bea8);
+    box-shadow: inset 0 0 0 2px #2a2b2e, inset 0 3px 8px #0006;
+    color: #1b1c18; display: flex; flex-direction: column; gap: .2rem;
+  }
+  .lcd-row { flex: 1.4; min-height: 0; display: grid; grid-template-columns: 1.3fr repeat(4, 1fr); gap: .3rem; }
+  .lcell { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; line-height: 1; }
+  .lcell .lab { font-size: .68rem; font-weight: bold; white-space: nowrap; color: #3a3c33; }
+  .lcell .lab b { color: #1b1c18; }
+  .lcell .num {
+    font-family: "DSEG7 Classic", "Consolas", "Courier New", monospace; font-weight: bold; font-style: italic;
+    font-size: 2.3rem; letter-spacing: .02em; transform: skewX(-4deg);
+    font-variant-numeric: tabular-nums; margin: .05rem 0;
+  }
+  .lcell .prob { font-family: "Consolas", "Courier New", monospace; font-weight: bold; font-style: italic; font-size: 1.05rem; }
+  .lcell .sub { font-size: .6rem; color: #4a4d42; white-space: nowrap; margin-top: .1rem; }
+  .lcell.games { cursor: pointer; border-right: 1px dashed #7d816f; }
+  .lcell.games .num { font-size: 2.7rem; }
+  .lcell.games .lab { font-size: .85rem; }
+  .lcell .dot { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; margin-right: .2rem; vertical-align: middle; box-shadow: 0 0 0 1px #0005; }
+  .warn { color: #b3261e; font-size: .62rem; font-weight: bold; display: none; }
+
+  /* LCD 아래쪽: 설정별 가능성 */
+  .lcd-res { flex: 1.25; min-height: 0; display: flex; flex-direction: column; gap: .15rem; border-top: 1px dashed #7d816f; padding-top: .15rem; }
+  .res-row { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.3fr repeat(6, 1fr); gap: .3rem; }
+  .res-row + .res-row { border-top: 1px dotted #9ea38c; padding-top: .1rem; }
+  .res-row.grape .rcell .bar { background: #2f5f86; }
+  .res-row.grape .rcell.hi .bar { background: #b3261e; }
+  .rcell { display: flex; flex-direction: column; justify-content: center; gap: .1rem; min-width: 0; line-height: 1; }
+  .rcell .lab { font-size: .66rem; font-weight: bold; color: #3a3c33; white-space: nowrap; }
+  .rcell .bar-bg { height: .5rem; background: #a3a892; border-radius: .2rem; overflow: hidden; box-shadow: inset 0 1px 1px #0003; }
+  .rcell .bar { height: 100%; background: #2d3027; transition: width .3s; }
+  .rcell .pct { font-family: "Consolas", "Courier New", monospace; font-weight: bold; font-style: italic; font-size: .85rem; }
+  .rcell.hi .bar { background: #b3261e; }
+  .rcell.hi .pct, .rcell.hi .lab { color: #b3261e; }
+  .rcell.best { flex-direction: row; align-items: center; justify-content: space-between; gap: .3rem; border-right: 1px dashed #7d816f; padding-right: .3rem; }
+  .rcell.best .kind { font-size: .66rem; font-weight: bold; line-height: 1.15; white-space: nowrap; }
+  .rcell.best .kind small { display: block; font-size: .56rem; font-weight: normal; color: #4a4d42; }
+  .rcell.best .bv { text-align: right; }
+  .rcell.best .big { font-weight: bold; font-size: 1.05rem; white-space: nowrap; }
+  .rcell.best .sm { font-size: .6rem; color: #4a4d42; }
+
+  /* 500 / 1000 구간 표 (LCD 안) */
+  .seg { flex: 1; min-height: 0; display: none; flex-direction: column; }
+  .seg-title { font-size: .72rem; font-weight: bold; color: #3a3c33; margin-bottom: .1rem; }
+  .seg-title .ref { color: #8a5a00; font-weight: normal; }
+  .seg-scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .segt { width: 100%; border-collapse: collapse; font-size: .8rem; }
+  .segt th { position: sticky; top: 0; background: #c5c9b4; color: #4a4d42; font-weight: bold; font-size: .64rem; padding: .15rem; text-align: center; }
+  .segt td { padding: .22rem .2rem; border-top: 1px solid #9ea38c; text-align: center; font-family: "Consolas", "Courier New", monospace; font-weight: bold; }
+  .segt td:first-child { text-align: left; white-space: nowrap; font-family: inherit; }
+  .segt td.best { color: #b3261e; white-space: nowrap; }
+  .segt tr.srow:active, .segt tr.srow.open { background: #b0b59d; }
+  .segt tr.total td { background: #c2c7ad; border-top: 2px solid #6f735f; }
+  .segt tr.pending td { color: #5a5d50; font-weight: normal; font-style: normal; }
+  .segt tr.detail td { border-top: none; background: #b0b59d; padding: .1rem .4rem .3rem; }
+  .segt td.empty { text-align: center; padding: 1rem; white-space: normal; font-family: inherit; font-weight: normal; }
+  .mbars { display: grid; grid-template-columns: 5.5rem repeat(6, 1fr); gap: .1rem .4rem; align-items: center; }
+  .mbars .mk { font-size: .64rem; font-weight: bold; color: #3a3c33; font-family: inherit; }
+  .badge { display: inline-block; font-size: .56rem; border-radius: .2rem; padding: 0 .2rem; margin-left: .1rem; vertical-align: middle; font-weight: bold; }
+  .badge.live { background: #2d302733; }
+  .badge.bad  { background: #b3261e33; color: #b3261e; }
+  .calc-note { font-size: .56rem; color: #4a4d42; text-align: right; }
+
+  /* ===== 아래 버튼 줄 ===== */
+  .pads { flex: none; height: 5.2rem; display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: .5rem; align-items: center; }
+  .gamebtn {
+    height: 4.2rem; border-radius: .7rem; border: 1px solid #000;
+    background: linear-gradient(#3a3c40, #26282b);
+    box-shadow: inset 0 0 0 .35rem #2f3135, inset 0 0 0 .4rem #0006, 0 2px 4px #000;
+    color: #b8bcc2; font-size: 1.25rem; font-weight: 900; letter-spacing: .08em; line-height: 1.1;
+  }
+  .gamebtn small { display: block; font-size: .58rem; letter-spacing: 0; font-weight: bold; color: #80858c; }
+  .pad { display: flex; flex-direction: column; align-items: center; gap: .15rem; min-width: 0; }
+  .round {
+    position: relative; width: 4.7rem; height: 4.7rem; border-radius: 50%; border: none; padding: 0;
+    box-shadow: 0 0 0 .3rem #0c0c0d, 0 0 0 .38rem #2c2e31, 0 3px 6px #000;
+    color: #fff; font-weight: 900; font-size: 1rem; line-height: 1.05; text-shadow: 0 1px 2px #0008;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: transform .06s, filter .06s;
+  }
+  .round:active, .round.hit { transform: scale(.93); filter: brightness(1.35); }
+  .r-red    { background: radial-gradient(circle at 50% 38%, #d0577f, #a72d57 70%, #7d1f40); }
+  .r-green  { background: radial-gradient(circle at 50% 38%, #3fae6c, #23864e 70%, #175f37); }
+  .r-blue   { background: radial-gradient(circle at 50% 38%, #4f97c9, #2f78ad 70%, #1f5781); }
+  .round small { display: block; font-size: .56rem; font-weight: bold; opacity: .85; margin-top: .12rem; white-space: nowrap; }
+  .minus-mode .round { box-shadow: 0 0 0 .3rem #0c0c0d, 0 0 0 .38rem #ff5a5a, 0 3px 6px #000; }
+
+  /* ===== 팝업 ===== */
+  .modal { position: fixed; inset: 0; background: #000b; display: none; align-items: center; justify-content: center; z-index: 10; }
+  .modal.open { display: flex; }
+  .sheet { background: #1c1d1f; border: 1px solid #3a3c40; border-radius: .9rem; padding: .7rem 1rem; max-height: 94%; overflow: auto; width: min(40rem, 94%); }
+  .sheet h2 { font-size: 1rem; margin: 0 0 .5rem; }
+  .spec { width: 100%; border-collapse: collapse; font-size: .85rem; text-align: center; }
+  .spec th, .spec td { padding: .25rem; border-bottom: 1px solid #2e3033; }
+  .spec th { color: #9aa0a6; font-weight: normal; }
+  .note { color: #80858c; font-size: .66rem; margin-top: .4rem; }
+  .close.quick { margin-top: .5rem; background: #1b3a37; border-color: #2de0d0; color: #c6fff8; }
+  .close {
+    margin-top: .6rem; width: 100%; height: 2.6rem; border-radius: .6rem;
+    border: 1px solid #3a3c40; background: #2a2c30; color: #e6e8ea; font-size: .95rem; font-weight: bold;
+  }
+  .inputs { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem; }
+  .inputs label { display: flex; flex-direction: column; justify-content: flex-end; gap: .2rem; font-size: .72rem; color: #b8bcc2; }
+  .inputs label.wide { grid-column: span 2; }
+  .numin {
+    width: 100%; min-width: 0; height: 2.8rem; text-align: center; font-weight: bold; font-size: 1.5rem;
+    font-variant-numeric: tabular-nums; background: #0d0e0f; color: #fff;
+    border: 2px solid #3a3c40; border-radius: .5rem;
+  }
+  .numin:focus { outline: none; border-color: #2de0d0; background: #0c1a19; }
+  .models { display: grid; grid-template-columns: repeat(5, 1fr); gap: .45rem; }
+  .mbtn {
+    border-radius: .6rem; border: 1px solid #3a3c40; background: #26282b; color: #e6e8ea;
+    padding: .45rem .3rem; text-align: center; line-height: 1.2; min-height: 3.6rem;
+  }
+  .mbtn b { display: block; font-size: .78rem; }
+  .mbtn span { display: block; font-size: .7rem; color: #b8bcc2; }
+  .mbtn small { display: block; font-size: .6rem; color: #2de0d0; margin-top: .15rem; }
+  .mbtn.on { border-color: #2de0d0; background: #1b3a37; box-shadow: 0 0 .5rem #2de0d055; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; }
+  .tile { background: #26282b; border-radius: .5rem; padding: .3rem; text-align: center; }
+  .tile .lab { font-size: .66rem; color: #9aa0a6; white-space: nowrap; }
+  .tile .val { font-size: 1.05rem; font-weight: bold; font-variant-numeric: tabular-nums; }
+  .tile .cnt { font-size: .7rem; color: #b8bcc2; }
+  .tile.best .val { color: #ffd43b; }
+
+  /* ===== 첫 화면 ===== */
+  #home {
+    position: fixed; inset: 0; z-index: 8; display: none; flex-direction: column; gap: .6rem;
+    padding: .7rem max(.9rem, env(safe-area-inset-right)) .7rem max(.9rem, env(safe-area-inset-left));
+    background:
+      repeating-linear-gradient(45deg, #ffffff05 0 2px, transparent 2px 4px),
+      radial-gradient(ellipse at 50% 0%, #1d2a2a, #0b0b0c 70%);
+  }
+  body.at-home #home { display: flex; }
+  .home-head { flex: none; display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+  .home-title { font-size: 1.35rem; font-weight: 900; color: #c6fff8; text-shadow: 0 0 .6rem #2de0d088; }
+  .home-sub { font-size: .75rem; color: #8f949a; }
+  .cards { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(2, 1fr); gap: .65rem; }
+  .card {
+    position: relative; overflow: hidden; border-radius: .9rem; border: 1px solid #000; padding: .35rem;
+    background: linear-gradient(160deg, #c9ccd0 0%, #6d7075 22%, #3b3d41 55%, #8a8d92 100%);
+    box-shadow: 0 4px 10px #000a, inset 0 1px 0 #ffffff66;
+    color: #fff; display: flex; transition: transform .08s;
+  }
+  .card:active { transform: scale(.96); }
+  .cab {   /* 캐비닛 안쪽 */
+    flex: 1; min-width: 0; border-radius: .6rem; position: relative; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: .3rem; padding: .55rem .35rem .35rem;
+    background:
+      radial-gradient(ellipse at 50% 18%, var(--c1) 0%, transparent 62%),
+      repeating-linear-gradient(45deg, #ffffff07 0 2px, transparent 2px 4px),
+      linear-gradient(#202124, #0f1011);
+    box-shadow: inset 0 0 0 1px #000, inset 0 2px 6px #000c;
+  }
+  .cab::after {  /* 유리 반사 */
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(120deg, transparent 30%, #ffffff12 42%, transparent 54%);
+  }
+  .lamp {   /* 빛나는 램프 */
+    flex: none; width: 5rem; height: 5rem; border-radius: 50%; margin-top: .3rem; display: grid; place-items: center;
+    background: radial-gradient(circle at 42% 35%, #fff 0%, var(--c1) 45%, var(--c2) 100%);
+    box-shadow: 0 0 0 .18rem #0008, 0 0 0 .3rem #ffffff22, 0 0 1.4rem var(--c1);
+    color: #fff; font-weight: 900; font-size: 1.8rem; letter-spacing: -.03em;
+    text-shadow: 0 0 .4rem var(--c2), 0 1px 2px #000a;
+  }
+  .plate {  /* 이름판 */
+    width: 100%; border-radius: .35rem; padding: .25rem .4rem .3rem; text-align: center;
+    background: linear-gradient(var(--c1), var(--c2));
+    box-shadow: inset 0 1px 0 #ffffff55, inset 0 -1px 0 #0006, 0 1px 3px #000;
+  }
+  .plate .ko { display: block; font-size: .92rem; font-weight: 900; text-shadow: 0 1px 2px #000a; white-space: nowrap; }
+  .plate .jpn { display: block; font-size: .56rem; opacity: .9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card { cursor: pointer; }
+  .cam {
+    position: absolute; z-index: 3; top: .55rem; right: .55rem; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+    border: 1px solid #ffffff55; background: #000a; font-size: 1rem; line-height: 1; display: grid; place-items: center;
+    box-shadow: 0 1px 3px #000;
+  }
+  .cam:active { transform: scale(.9); }
+  .card.has-photo .cab { background-size: cover; background-position: center; justify-content: flex-end; }
+  .card.has-photo .cab::after { display: none; }
+  .card.has-photo .recl { background: #000b; padding: .1rem .45rem; border-radius: .5rem; height: auto; }
+  .card.has-photo .recl.none { color: #c9cdd2; }
+  .emb-chip {
+    position: absolute; top: .3rem; left: .3rem; padding: .1rem .45rem; border-radius: .6rem;
+    background: var(--c2); color: #fff; font-weight: 900; font-size: .8rem; box-shadow: 0 0 0 1px #ffffff55, 0 1px 3px #000;
+  }
+  .recl { flex: none; height: 1rem; font-size: .62rem; font-weight: bold; color: #3ff3e0; text-shadow: 0 0 .4rem #2de0d0; }
+  .recl.none { color: #6b7076; text-shadow: none; font-weight: normal; }
+  .card.last { box-shadow: 0 0 0 2px #3ff3e0, 0 0 1rem #2de0d099, 0 4px 10px #000a; }
+
+  /* ===== 세로 화면 안내 ===== */
+  #rotate {
+    position: fixed; inset: 0; z-index: 20; background: #0b0b0c;
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    gap: 16px; text-align: center; padding: 24px;
+  }
+  #rotate .icon { font-size: 64px; }
+  #rotate .big { font-size: 26px; font-weight: bold; line-height: 1.4; }
+  #rotate .jp { font-size: 16px; }
+  #rotate button {
+    margin-top: 12px; font-size: 18px; padding: 14px 22px; border-radius: 12px;
+    border: none; background: #1f8f84; color: #fff; font-weight: bold;
+  }
+  @media (orientation: portrait) { #rotate { display: flex; } }
+</style>
+</head>
+<body>
+
+<!-- 세로일 때 크게 보이는 안내 -->
+<div id="rotate">
+  <div class="icon">📱↻</div>
+  <div class="big">휴대폰을 가로로<br>돌려 주세요</div>
+  <div class="jp">横画面にしてください</div>
+  <button id="fullBtn">가로 전체화면으로 보기</button>
+</div>
+
+<!-- ===== 첫 화면: 기종 고르기 ===== -->
+<div id="home">
+  <div class="home-head">
+    <div class="home-title">저글러 설정 추측 <span class="jp">ジャグラー設定推測</span></div>
+    <div class="home-sub">기종을 고르세요 · 機種を選択 · 기종마다 기록이 따로 저장돼요</div>
+  </div>
+  <div class="cards" id="cards"></div>
+</div>
+
+<div class="frame"><div class="panel" id="panel">
+
+  <!-- ===== 맨 위: 스위치 / 아이콘 / −+ ===== -->
+  <div class="top">
+    <div class="pills">
+      <button class="pill on" id="modelBtn"><span id="modelName">マイジャグラーⅥ</span><small id="modelSub">◀ 기종 선택으로</small></button>
+    </div>
+    <div class="icons">
+      <button class="ibtn" id="specBtn" title="확률표 (設定差)">i</button>
+      <button class="ibtn" id="detailBtn" title="상세 확률 (詳細)">%</button>
+      <button class="ibtn" id="editBtn" title="숫자 직접 입력 (数値入力)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2.5" width="14" height="19" rx="2"/><rect x="8" y="5.5" width="8" height="4" fill="currentColor" stroke="none"/><g fill="currentColor" stroke="none"><circle cx="9" cy="13" r="1.1"/><circle cx="12" cy="13" r="1.1"/><circle cx="15" cy="13" r="1.1"/><circle cx="9" cy="16.5" r="1.1"/><circle cx="12" cy="16.5" r="1.1"/><circle cx="15" cy="16.5" r="1.1"/></g></svg>
+      </button>
+      <button class="ibtn" id="resetBtn" title="초기화 (リセット)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M9 6V4h6v2M6.5 6l1 14h9l1-14M10 10v7M14 10v7"/></svg>
+      </button>
+    </div>
+    <div class="pm" id="pm">
+      <button data-pm="-1" aria-label="빼기 모드">−</button>
+      <button data-pm="1" class="on" aria-label="더하기 모드">+</button>
+    </div>
+  </div>
+
+  <!-- ===== MODE: 누적 / 1000 / 500 / 되돌리기 ===== -->
+  <div class="modes">
+    <button class="mode" data-mode="all">누적 결과<span class="jp">累計</span></button>
+    <button class="mode" data-mode="seg">구간별 결과<span class="jp">区間別</span></button>
+    <button class="mode undo" id="undoBtn">↶ 되돌리기<span class="jp">取消</span></button>
+  </div>
+
+  <!-- ===== LCD ===== -->
+  <div class="lcd">
+    <!-- 누적 화면 -->
+    <div class="lcd-row" id="lcdCounts">
+      <div class="lcell games" id="gamesCell">
+        <div class="lab">総ゲーム <span class="jp">총 게임</span></div>
+        <div class="num" id="vGames">0</div>
+        <div class="sub">눌러서 입력 · タップで入力</div>
+        <div class="warn" id="warn">⚠ 카운트 &gt; 게임 수</div>
+      </div>
+      <div class="lcell"><div class="lab"><span class="dot" style="background:#a72d57"></span><b>BIG</b></div><div class="num" id="vBig">0</div><div class="prob" id="pBig">1/0.0</div></div>
+      <div class="lcell"><div class="lab"><span class="dot" style="background:#23864e"></span><b>REG</b></div><div class="num" id="vReg">0</div><div class="prob" id="pReg">1/0.0</div></div>
+      <div class="lcell"><div class="lab"><b>合算</b> 합산</div><div class="num" id="vSum">0</div><div class="prob" id="pSum">1/0.0</div><div class="sub">BIG+REG</div></div>
+      <div class="lcell"><div class="lab"><span class="dot" style="background:#2f78ad"></span><b>ブドウ</b> 포도</div><div class="num" id="vGrape">0</div><div class="prob" id="pGrape">1/0.00</div><div class="sub" id="grapeSub">※해석값</div></div>
+    </div>
+    <div class="lcd-res" id="lcdRes"></div>
+
+    <!-- 500 / 1000 구간 화면 -->
+    <div class="seg" id="segView">
+      <div class="seg-title" id="segTitle"></div>
+      <div class="seg-scroll"><table class="segt" id="segTable"></table></div>
+    </div>
+    <div class="calc-note" id="calcNote"></div>
+  </div>
+
+  <!-- ===== 아래: GAME + 5색 버튼 ===== -->
+  <div class="pads" id="pads">
+    <button class="gamebtn" id="gameBtn">GAME<small id="gameHint">총 게임 수 입력</small></button>
+    <div class="pad"><button class="round r-red"   data-act="big">BIG<small>ビッグ</small></button></div>
+    <div class="pad"><button class="round r-green" data-act="reg">REG<small>レギュラー</small></button></div>
+    <div class="pad"><button class="round r-blue"  data-act="grape">🍇포도<small>ブドウ</small></button></div>
+  </div>
+</div></div>
+
+<!-- 확률표 팝업 -->
+<div class="modal" id="specModal">
+  <div class="sheet">
+    <h2>설정별 확률표 <span class="jp">(設定差)</span> · <span id="specModel"></span></h2>
+    <table class="spec" id="specTable"></table>
+    <div class="note" id="specNote"></div>
+    <button class="close" data-close>닫기 <span class="jp">閉じる</span></button>
+  </div>
+</div>
+
+<!-- 사진 메뉴 -->
+<div class="modal" id="photoModal">
+  <div class="sheet" style="width:min(26rem,94%)">
+    <h2>카드 사진 <span class="jp">(写真)</span> · <span id="photoModel"></span></h2>
+    <button class="close quick" id="photoChange">1. 사진 바꾸기</button>
+    <button class="close" id="photoRemove">2. 기본 디자인으로 되돌리기</button>
+    <button class="close" data-close>3. 취소</button>
+  </div>
+</div>
+<input type="file" id="photoIn" accept="image/*" hidden>
+
+<!-- 상세 확률 팝업 -->
+<div class="modal" id="detailModal">
+  <div class="sheet">
+    <h2>상세 확률 <span class="jp">(詳細)</span></h2>
+    <div class="tiles" id="tiles"></div>
+    <button class="close" data-close>닫기 <span class="jp">閉じる</span></button>
+  </div>
+</div>
+
+<!-- 숫자 직접 입력 팝업 -->
+<div class="modal" id="editModal">
+  <div class="sheet">
+    <h2>숫자 직접 입력 <span class="jp">(数値入力)</span></h2>
+    <div class="inputs">
+      <label class="wide">총 게임 수 <span class="jp">総ゲーム数</span><input class="numin" data-key="games" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off"></label>
+      <label>포도 <span class="jp">ブドウ</span><input class="numin" data-key="grape" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off"></label>
+      <label>BIG<input class="numin" data-key="big" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off"></label>
+      <label>REG<input class="numin" data-key="reg" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off"></label>
+    </div>
+    <button class="close quick" id="plus1000">＋1000G 바로 입력 <span class="jp" id="plus1000To"></span></button>
+    <div class="note">총 게임 수를 입력할 때마다 그 시점이 구간의 끝이 됩니다(예: 1000 → 2000 → 3000). 칸을 누르면 숫자 키패드가 나와요. 입력하면 바로 계산에 반영됩니다. 결과는 확률에 따른 추측이며 실제 설정을 보장하지 않습니다.</div>
+    <button class="close" data-close>완료 <span class="jp">完了</span></button>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   ★ 기종별 확률표 (숫자는 모두 여기서만 고치면 됩니다) ★
+   big / reg / grape : 설정1~6 의 "1/○○○" 의 ○○○ 부분
+   BIG·REG = 공표값,  포도 = 공표값이 없어 해석값(출처는 grapeSrc)
+   ========================================================= */
+const MODELS = [
+  { id: 'my6', emblem: 'Ⅵ', c1: '#d6336c', c2: '#5a1530', jp: 'マイジャグラーⅥ', ko: '마이자그 6',
+    big: [273.1, 270.8, 266.4, 254.0, 240.1, 229.1], reg: [409.6, 385.5, 336.1, 290.0, 268.6, 229.1],
+    grape: [5.90, 5.85, 5.80, 5.78, 5.76, 5.66], grapeSrc: '마이자그 V 값 임시(ガリぞう調べ)', tmp: true },
+  { id: 'neoim', emblem: 'NEO', c1: '#5b6cff', c2: '#1e2466', jp: 'ネオアイムジャグラーEX', ko: '네오 아임 EX',
+    big: [273.1, 269.7, 269.7, 259.0, 259.0, 255.0], reg: [439.8, 399.6, 331.0, 315.1, 255.0, 255.0],
+    grape: [6.02, 6.02, 6.02, 6.02, 6.02, 5.78], grapeSrc: '아임 EX 값 준용(ガリぞう調べ)', tmp: true },
+  { id: 'gogo3', emblem: '3', c1: '#f08c00', c2: '#5c3300', jp: 'ゴーゴージャグラー3', ko: '고고 3',
+    big: [259.0, 258.0, 257.0, 254.0, 247.3, 234.9], reg: [354.2, 332.7, 306.2, 268.6, 247.3, 234.9],
+    grape: [6.25, 6.20, 6.15, 6.07, 6.00, 5.92], grapeSrc: 'ガリぞう調べ' },
+  { id: 'funky2', emblem: '2', c1: '#9c36b5', c2: '#3b1247', jp: 'ファンキージャグラー2', ko: '펑키 2',
+    big: [266.4, 259.0, 256.0, 249.2, 240.1, 219.9], reg: [439.8, 407.1, 366.1, 322.8, 299.3, 262.1],
+    grape: [5.94, 5.92, 5.88, 5.83, 5.76, 5.67], grapeSrc: 'ガリぞう調べ' },
+  { id: 'my5', emblem: 'Ⅴ', c1: '#c2255c', c2: '#4a0f25', jp: 'マイジャグラーⅤ', ko: '마이자그 5',
+    big: [273.1, 270.8, 266.4, 254.0, 240.1, 229.1], reg: [409.6, 385.5, 336.1, 290.0, 268.6, 229.1],
+    grape: [5.90, 5.85, 5.80, 5.78, 5.76, 5.66], grapeSrc: 'ガリぞう調べ' },
+  { id: 'happy3', emblem: 'Ⅷ', c1: '#2f9e44', c2: '#103a19', jp: 'ハッピージャグラーVⅢ', ko: '해피 V3',
+    big: [273.1, 270.8, 263.2, 254.0, 239.2, 226.0], reg: [397.2, 362.1, 332.7, 300.6, 273.1, 256.0],
+    grape: [6.05, 6.01, 5.98, 5.83, 5.81, 5.79], grapeSrc: 'ガリぞう調べ' },
+  { id: 'imex', emblem: 'EX', c1: '#1c7ed6', c2: '#0b2f52', jp: 'アイムジャグラーEX', ko: '아임 EX',
+    big: [273.1, 269.7, 269.7, 259.0, 259.0, 255.0], reg: [439.8, 399.6, 331.0, 315.1, 255.0, 255.0],
+    grape: [6.02, 6.02, 6.02, 6.02, 6.02, 5.78], grapeSrc: 'ガリぞう調べ' },
+  { id: 'girls', emblem: 'SS', c1: '#f06595', c2: '#5c1f37', jp: 'ジャグラーガールズSS', ko: '걸즈 SS',
+    big: [273.1, 270.8, 260.1, 250.1, 243.6, 226.0], reg: [381.0, 350.5, 316.6, 281.3, 270.8, 252.1],
+    grape: [5.98, 5.98, 5.98, 5.98, 5.88, 5.83], grapeSrc: 'ガリぞう調べ' },
+  { id: 'ultra', emblem: 'UM', c1: '#e0b000', c2: '#4d3c00', jp: 'ウルトラミラクルジャグラー', ko: '울트라 미라클',
+    big: [267.5, 261.1, 256.0, 242.7, 233.2, 216.3], reg: [425.6, 402.1, 350.5, 322.8, 297.9, 277.7],
+    grape: [5.93, 5.93, 5.93, 5.93, 5.87, 5.81], grapeSrc: 'ガリぞう調べ(공표값 역산)' },
+  { id: 'mr', emblem: 'Mr', c1: '#12b886', c2: '#063f2f', jp: 'ミスタージャグラー', ko: '미스터',
+    big: [268.6, 267.5, 260.1, 249.2, 240.9, 237.4], reg: [374.5, 354.2, 331.0, 291.3, 257.0, 237.4],
+    grape: [6.29, 6.22, 6.15, 6.09, 6.02, 5.96], grapeSrc: 'ガリぞう調べ(수정값)' },
+];
+const MODEL_BY_ID = Object.fromEntries(MODELS.map(m => [m.id, m]));
+
+/* 지금 고른 기종의 표 (기종을 바꾸면 다시 만듦) */
+let MODEL = MODELS[0];
+let SPECS = [], GRAPE_SPECS = [], grapeReady = false;
+function applyModel(id) {
+  MODEL = MODEL_BY_ID[id] || MODELS[0];
+  SPECS = MODEL.big.map((b, i) => ({ setting: i + 1, big: b, reg: MODEL.reg[i] }));
+  GRAPE_SPECS = MODEL.grape.map((g, i) => ({ setting: i + 1, grape: g }));
+  grapeReady = GRAPE_SPECS.every(s => typeof s.grape === 'number');
+}
+
+/* ---------- 저장: 기종마다 따로 기록 ----------
+   localStorage['juggler_v3'] = { current: 'my6', sessions: { my6: {...}, gogo3: {...} } } */
+const STORAGE_KEY = 'juggler_v3';
+const OLD_KEY = 'myjuggler6_v2';   // 예전 버전(마이자그 6 전용) 기록 → my6 으로 옮김
+function emptyState() {
+  return { games: 0, big: 0, reg: 0, grape: 0,
+           history: [],
+           checkpoints: [], segMode: 'all' };
+}
+let store = { current: 'my6', sessions: {} };
+let state = emptyState();
+
+/* 예전 형식 기록을 지금 형식으로 고침 */
+function normalize(saved) {
+  if (!saved) return emptyState();
+  const hadCp = Array.isArray(saved.checkpoints);
+  const st = Object.assign(emptyState(), saved);
+  const merge = o => {
+    if (!o) return;
+    if ('soloBig' in o || 'cherryBig' in o) o.big = (o.big || 0) + (o.soloBig || 0) + (o.cherryBig || 0);
+    if ('soloReg' in o || 'cherryReg' in o) o.reg = (o.reg || 0) + (o.soloReg || 0) + (o.cherryReg || 0);
+    ['soloBig', 'cherryBig', 'soloReg', 'cherryReg', 'soloCherry'].forEach(k => delete o[k]);
+  };
+  merge(st);
+  (st.segments || []).forEach(sg => merge(sg.c));
+  (st.checkpoints || []).forEach(cp => merge(cp.c));
+  if (!hadCp && Array.isArray(st.segments)) {
+    st.checkpoints = st.segments.map(sg => ({ g: sg.g, c: { big: sg.c.big || 0, reg: sg.c.reg || 0, grape: sg.c.grape || 0 } }));
+  }
+  delete st.segments;
+  if (!hadCp && st.games > 0) {
+    const lc = st.checkpoints[st.checkpoints.length - 1];
+    if (!lc || lc.g < st.games) st.checkpoints.push({ g: st.games, c: { big: st.big, reg: st.reg, grape: st.grape } });
+  }
+  if (st.segMode !== 'all' && st.segMode !== 'seg') st.segMode = st.segMode ? 'seg' : 'all';
+  delete st.split; delete st.grapeOn;
+  const KEYS = ['games', 'big', 'reg', 'grape'];
+  st.history = (st.history || []).filter(h => h && 'prev' in h && KEYS.includes(h.key));
+  return st;
+}
+function load() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved && saved.sessions) store = saved;
+    else {
+      const old = JSON.parse(localStorage.getItem(OLD_KEY));
+      if (old) store = { current: 'my6', sessions: { my6: old } };
+    }
+  } catch (e) {}
+  if (!MODEL_BY_ID[store.current]) store.current = 'my6';
+  applyModel(store.current);
+  state = normalize(store.sessions[store.current]);
+}
+function save() {
+  store.sessions[store.current] = state;
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
+}
+/* 기종 바꾸기: 지금 기록은 그대로 두고, 그 기종의 기록을 불러옴 */
+function switchModel(id) {
+  save();
+  store.current = id;
+  applyModel(id);
+  state = normalize(store.sessions[id]);
+  openRows.clear();
+  sign = 1;
+  buildSpecTable();
+  save(); render();
+}
+function vibrate(ms) { if (navigator.vibrate) navigator.vibrate(ms); }
+
+/* 되돌리기 기록 남기기: 바뀌기 전 값을 저장 */
+function pushHistory(key, prev) {
+  state.history.push({ key, prev });
+  if (state.history.length > 300) state.history.shift();
+}
+
+/* =========================================================
+   색 버튼: 빨강 = BIG, 초록 = REG, 파랑 = 포도
+   위쪽 − 를 켜면 모든 버튼이 1씩 빼기
+   ========================================================= */
+let sign = 1;          // +1 또는 −1
+
+function bump(key) {
+  const prev = state[key];
+  const next = prev + sign;
+  if (next < 0) { vibrate([15, 30, 15]); return false; }
+  state[key] = next;
+  pushHistory(key, prev);
+  vibrate(sign > 0 ? 25 : [10, 40, 10]);
+  save(); render();
+  return true;
+}
+
+function setupPads() {
+  document.querySelectorAll('.round').forEach(btn => {
+    const act = btn.dataset.act;
+    btn.addEventListener('pointerdown', () => btn.classList.add('hit'));
+    const end = () => btn.classList.remove('hit');
+    btn.addEventListener('pointerup', end);
+    btn.addEventListener('pointerleave', end);
+    btn.addEventListener('pointercancel', end);
+    btn.addEventListener('click', () => bump(act));
+    btn.addEventListener('contextmenu', e => e.preventDefault());
+  });
+
+  document.querySelectorAll('#pm button').forEach(b => b.addEventListener('click', () => {
+    sign = Number(b.dataset.pm); vibrate(15); render();
+  }));
+}
+
+/* ---------- 숫자 직접 입력 칸 ---------- */
+function setupInputs() {
+  document.querySelectorAll('.numin').forEach(input => {
+    const key = input.dataset.key;
+    let startVal = 0;
+    input.addEventListener('focus', () => {
+      startVal = state[key];
+      setTimeout(() => input.select(), 0);
+    });
+    input.addEventListener('input', () => {
+      const digits = input.value.replace(/\D/g, '').slice(0, 6);
+      if (input.value !== digits) input.value = digits;
+      state[key] = digits === '' ? 0 : parseInt(digits, 10);
+      save(); render();
+    });
+    input.addEventListener('blur', () => {
+      if (state[key] !== startVal) pushHistory(key, startVal);
+      if (key === 'games' && state.games !== startVal) syncCheckpoints();
+      input.value = state[key];
+      save(); render();
+    });
+    input.addEventListener('keydown', e => {
+      if (e.key !== 'Enter') return;
+      const all = [...document.querySelectorAll('#editModal .numin')];
+      const next = all[all.indexOf(input) + 1];
+      if (next) next.focus(); else input.blur();
+    });
+  });
+}
+
+/* ---------- 확률표 ---------- */
+function buildSpecTable() {
+  let html = '<tr><th>설정 <span class="jp">設定</span></th><th>BIG</th><th>REG</th><th>합산 <span class="jp">合算</span></th><th>포도※ <span class="jp">ブドウ</span></th></tr>';
+  SPECS.forEach((s, i) => {
+    const sum = 1 / (1 / s.big + 1 / s.reg);
+    const g = GRAPE_SPECS[i].grape;
+    html += `<tr><td>${s.setting}</td><td>1/${s.big.toFixed(1)}</td><td>1/${s.reg.toFixed(1)}</td><td>1/${sum.toFixed(1)}</td>` +
+            `<td>${typeof g === 'number' ? '1/' + g.toFixed(2) : '—'}</td></tr>`;
+  });
+  document.getElementById('specTable').innerHTML = html;
+  setText('specModel', `${MODEL.ko} ${MODEL.jp}`);
+  setText('specNote', `BIG·REG는 공표값. 포도(ブドウ)는 공표값이 없어 ${MODEL.grapeSrc}을 사용합니다.`);
+}
+
+/* ---------- 계산 ---------- */
+function fmtProb(count, games, digits = 1) {
+  if (!games || !count) return '1/' + (0).toFixed(digits);
+  return '1/' + (games / count).toFixed(digits);
+}
+
+/* 계산은 두 가지로 따로 합니다
+   kind = 'bonus' → BIG·REG 로만 계산
+   kind = 'grape' → 포도로만 계산 */
+function categories(cnt, kind) {
+  if (kind === 'grape') {
+    return grapeReady ? [{ count: cnt.grape, p: i => 1 / GRAPE_SPECS[i].grape }] : null;
+  }
+  return [
+    { count: cnt.big, p: i => 1 / SPECS[i].big },
+    { count: cnt.reg, p: i => 1 / SPECS[i].reg },
+  ];
+}
+
+/* 베이즈 계산 (사전 확률은 모든 설정 동일)
+   우도 = Π p^횟수 × (1 − Σp)^(나머지 게임 수), 로그로 계산 */
+function bayes(kind, cnt = state, n = state.games) {
+  const cats = categories(cnt, kind);
+  if (!cats) return null;
+  const hits = cats.reduce((a, c) => a + c.count, 0);
+  if (!n || n < hits) return null;
+  const logL = SPECS.map((s, i) => {
+    let ll = 0, pSum = 0;
+    cats.forEach(c => { const p = c.p(i); ll += c.count * Math.log(p); pSum += p; });
+    return ll + (n - hits) * Math.log(1 - pSum);
+  });
+  const max = Math.max(...logL);
+  const w = logL.map(l => Math.exp(l - max));
+  const total = w.reduce((a, b) => a + b, 0);
+  return w.map(x => x / total * 100);
+}
+
+/* =========================================================
+   기준점 (총 게임 수를 입력할 때마다 저장)
+   state.checkpoints = [{ g: 1000, c: {big, reg, grape} }, { g: 2000, ... }]
+   → 그 순간까지의 누적 횟수를 저장. 기준점 사이가 하나의 구간.
+   ========================================================= */
+const COUNT_KEYS = ['big', 'reg', 'grape'];
+function currentCounts() { const c = {}; COUNT_KEYS.forEach(k => c[k] = state[k]); return c; }
+function zeroCounts() { const c = {}; COUNT_KEYS.forEach(k => c[k] = 0); return c; }
+
+/* 게임 수가 확정될 때 호출 (입력 완료, 되돌리기)
+   새 게임 수보다 크거나 같은 기준점은 지우고, 지금 값으로 새 기준점을 만듦 */
+function syncCheckpoints() {
+  const now = state.games;
+  state.checkpoints = state.checkpoints.filter(cp => cp.g < now);
+  if (now > 0) state.checkpoints.push({ g: now, c: currentCounts() });
+}
+function lastCheckpoint() {
+  return state.checkpoints[state.checkpoints.length - 1] || { g: 0, c: zeroCounts() };
+}
+function calcBoth(cnt, n) {
+  return { bonus: bayes('bonus', cnt, n), grape: bayes('grape', cnt, n) };
+}
+/* 구간 목록: [0~1000], [1000~2000], ... */
+function segmentRows() {
+  const cps = [{ g: 0, c: zeroCounts() }].concat(state.checkpoints);
+  const rows = [];
+  for (let i = 1; i < cps.length; i++) {
+    const a = cps[i - 1], b = cps[i];
+    const cnt = {};
+    COUNT_KEYS.forEach(k => cnt[k] = Math.max(0, b.c[k] - a.c[k]));
+    const n = b.g - a.g;
+    rows.push(Object.assign({ from: a.g, to: b.g, n, cnt }, calcBoth(cnt, n)));
+  }
+  return rows;
+}
+/* 마지막 게임 수 입력 뒤에 누른 횟수 (다음 입력 때 구간에 들어감) */
+function pendingCounts() {
+  const last = lastCheckpoint();
+  const cnt = {};
+  COUNT_KEYS.forEach(k => cnt[k] = Math.max(0, state[k] - last.c[k]));
+  return cnt;
+}
+
+const openRows = new Set();
+
+/* 설정 1~6 (LCD 스타일 막대) */
+function resCells(result) {
+  const has = !!result;
+  const r = has ? result : SPECS.map(() => 100 / SPECS.length);
+  const bestIdx = r.indexOf(Math.max(...r));
+  return SPECS.map((s, i) => `
+    <div class="rcell ${has && i === bestIdx ? 'hi' : ''}">
+      <div class="lab">設定${s.setting}</div>
+      <div class="bar-bg"><div class="bar" style="width:${r[i]}%"></div></div>
+      <div class="pct">${r[i].toFixed(1)}%</div>
+    </div>`).join('');
+}
+
+function bestTxt(res) {
+  if (!res) return '—';
+  const best = Math.max(...res);
+  return `設定${SPECS[res.indexOf(best)].setting} ${best.toFixed(1)}%`;
+}
+function rowHtml(r, id, label, extraCls) {
+  const open = openRows.has(id);
+  let html = `
+      <tr class="srow ${open ? 'open' : ''} ${extraCls || ''}" data-id="${id}">
+        <td>${open ? '▾' : '▸'} ${label}</td>
+        <td>${r.cnt.big}</td><td>${r.cnt.reg}</td>
+        <td>${fmtProb(r.cnt.big + r.cnt.reg, r.n)}</td>
+        <td>${fmtProb(r.cnt.grape, r.n, 2)}</td>
+        <td class="best">${bestTxt(r.bonus)}</td>
+        <td class="best">${bestTxt(r.grape)}</td>
+      </tr>`;
+  if (open) html += `<tr class="detail"><td colspan="7"><div class="mbars">
+        <div class="mk">BIG·REG 기준</div>${resCells(r.bonus)}
+        <div class="mk">포도 기준</div>${resCells(r.grape)}
+      </div></td></tr>`;
+  return html;
+}
+function renderSegments() {
+  document.getElementById('segTitle').innerHTML =
+    '구간별 결과 <span class="jp">区間別</span> · 총 게임 수를 입력할 때마다 구간이 생겨요 · 줄을 누르면 설정별 가능성';
+  const rows = segmentRows();
+  if (!rows.length) {
+    document.getElementById('segTable').innerHTML =
+      '<tr><td class="empty">1000게임마다 GAME 버튼으로 총 게임 수를 입력하면 구간별 결과가 나옵니다.<br><span class="jp">総ゲーム数を入力すると区間が記録されます</span></td></tr>';
+    return;
+  }
+  let html = '<tr><th>구간 区間</th><th>BIG</th><th>REG</th><th>합산</th><th>포도</th><th>BIG·REG 최유력</th><th>포도 최유력</th></tr>';
+  // 누적 (맨 위)
+  const last = lastCheckpoint();
+  const total = Object.assign({ n: last.g, cnt: last.c }, calcBoth(last.c, last.g));
+  html += rowHtml(total, 'total', `<b>누적</b> 0~${last.g}`, 'total');
+  // 구간 (최근 구간이 위)
+  rows.slice().reverse().forEach(r => { html += rowHtml(r, 'seg:' + r.from + '-' + r.to, `${r.from + 1}~${r.to}`); });
+  // 진행 중
+  const pc = pendingCounts();
+  if (pc.big || pc.reg || pc.grape) {
+    html += `<tr class="pending"><td>⏳ ${last.g + 1}~ 진행 중</td><td>${pc.big}</td><td>${pc.reg}</td><td colspan="4">— 다음 게임 수 입력 때 계산</td></tr>`;
+  }
+  document.getElementById('segTable').innerHTML = html;
+}
+
+/* ---------- 화면 갱신 ---------- */
+function setText(id, v) { document.getElementById(id).textContent = v; }
+
+function render() {
+  const n = state.games;
+  setText('modelName', MODEL.jp);
+  setText('modelSub', `◀ ${MODEL.ko} · 기종 선택으로`);
+  setText('grapeSub', MODEL.tmp ? '※임시 값' : '※해석값');
+  document.title = `${MODEL.ko} (${MODEL.jp}) 설정 추측`;
+  document.querySelectorAll('.numin').forEach(input => {
+    if (document.activeElement !== input) input.value = state[input.dataset.key];
+  });
+
+  const big = state.big;
+  const reg = state.reg;
+
+  // LCD 숫자
+  // 횟수는 지금까지 누른 값, 확률(1/○○)은 마지막 총 게임 수 입력 시점 기준
+  const cp = lastCheckpoint();
+  setText('vGames', n);
+  setText('vBig', big);    setText('pBig', fmtProb(cp.c.big, cp.g));
+  setText('vReg', reg);    setText('pReg', fmtProb(cp.c.reg, cp.g));
+  setText('vSum', big + reg); setText('pSum', fmtProb(cp.c.big + cp.c.reg, cp.g));
+  setText('vGrape', state.grape); setText('pGrape', fmtProb(cp.c.grape, cp.g, 2));
+
+  const allHits = big + reg + state.grape;
+  document.getElementById('warn').style.display = (n && allHits > n) ? 'block' : 'none';
+
+  // 설정별 가능성: 마지막 총 게임 수 입력 시점 기준, BIG·REG / 포도 따로
+  const last = lastCheckpoint();
+  const resBonus = bayes('bonus', last.c, last.g);
+  const resGrape = bayes('grape', last.c, last.g);
+  const rowHtml = (cls, kind, sub, res) => {
+    let bv = '<div class="big">—</div><div class="sm">입력 대기</div>';
+    if (res) {
+      const best = Math.max(...res);
+      bv = `<div class="big">設定${SPECS[res.indexOf(best)].setting}</div><div class="sm">${best.toFixed(1)}%</div>`;
+    }
+    return `<div class="res-row ${cls}"><div class="rcell best"><div class="kind">${kind}<small>${sub}</small></div><div class="bv">${bv}</div></div>${resCells(res)}</div>`;
+  };
+  document.getElementById('lcdRes').innerHTML =
+    rowHtml('bonus', 'BIG·REG 기준', 'ボーナス', resBonus) +
+    rowHtml('grape', '포도 기준', 'ブドウ ※해석값', resGrape);
+
+  // 상세 팝업 타일
+  const tiles = [
+    { name: 'BIG 합계', jp: 'BIG合計', c: big },
+    { name: 'REG 합계', jp: 'REG合計', c: reg },
+    { name: '보너스 합산', jp: '合算', c: big + reg },
+    { name: '포도', jp: 'ブドウ', c: state.grape, digits: 2 },
+  ];
+  let th = tiles.map(t => `
+    <div class="tile"><div class="lab">${t.name} <span class="jp">${t.jp}</span></div>
+      <div class="val">${fmtProb(t.c, n, t.digits)}</div><div class="cnt">${t.c}회</div></div>`).join('');
+  [['BIG·REG 기준', resBonus], ['포도 기준', resGrape]].forEach(([name, res]) => {
+    if (!res) return;
+    const best = Math.max(...res);
+    th += `<div class="tile best"><div class="lab">${name} 최유력</div>
+      <div class="val">설정${SPECS[res.indexOf(best)].setting}</div><div class="cnt">${best.toFixed(1)}%</div></div>`;
+  });
+  document.getElementById('tiles').innerHTML = th;
+
+  const pc = pendingCounts();
+  const pendTxt = (pc.big || pc.reg || pc.grape)
+    ? ` · 그 뒤 BIG${pc.big}·REG${pc.reg}·포도${pc.grape}는 다음 입력 때 반영` : '';
+  setText('calcNote', (last.g ? `가능성은 ${last.g}G 입력 시점 기준` : '총 게임 수를 입력하면 계산') + pendTxt +
+    ` · 포도: ${MODEL.grapeSrc} · 추측이며 실제 설정을 보장하지 않음`);
+  setText('gameHint', last.g ? `다음: ${(Math.floor(last.g / 1000) + 1) * 1000}G` : '총 게임 수 입력');
+  setText('plus1000To', `→ ${last.g + 1000}G`);
+
+  // 누적 / 구간 화면 전환
+  const isAll = state.segMode === 'all';
+  document.querySelectorAll('.mode[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === state.segMode));
+  document.getElementById('lcdCounts').style.display = isAll ? 'grid' : 'none';
+  document.getElementById('lcdRes').style.display = isAll ? 'flex' : 'none';
+  document.getElementById('segView').style.display = isAll ? 'none' : 'flex';
+  if (!isAll) renderSegments();
+
+
+  // − / + 표시
+  document.querySelectorAll('#pm button').forEach(b => b.classList.toggle('on', Number(b.dataset.pm) === sign));
+  document.getElementById('pm').classList.toggle('minus-on', sign < 0);
+  document.getElementById('pads').classList.toggle('minus-mode', sign < 0);
+
+  document.getElementById('undoBtn').disabled = state.history.length === 0;
+}
+
+/* ---------- 화면 방향: 가능하면 가로로 잠금 ---------- */
+async function lockLandscape() {
+  try {
+    if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape');
+    return true;
+  } catch (e) { return false; }
+}
+
+/* ---------- 이벤트 ---------- */
+function openModal(id, focusKey) {
+  document.getElementById(id).classList.add('open');
+  if (focusKey) setTimeout(() => document.querySelector(`#${id} .numin[data-key="${focusKey}"]`).focus(), 50);
+}
+/* ---------- 카드 사진 (이 기기 브라우저에만 저장) ---------- */
+const PHOTO_KEY = 'juggler_photos';
+let photos = {};
+try { photos = JSON.parse(localStorage.getItem(PHOTO_KEY)) || {}; } catch (e) {}
+let photoTarget = null;
+function savePhotos() {
+  try { localStorage.setItem(PHOTO_KEY, JSON.stringify(photos)); return true; }
+  catch (e) { alert('저장 공간이 부족해서 사진을 저장하지 못했어요.'); return false; }
+}
+/* 사진을 카드 비율(3:4)로 가운데를 잘라 작게 줄임 */
+function shrinkPhoto(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const W = 360, H = 480;
+      const scale = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+      const sw = W / scale, sh = H / scale;
+      const sx = (img.naturalWidth - sw) / 2, sy = (img.naturalHeight - sh) / 2;
+      const cv = document.createElement('canvas');
+      cv.width = W; cv.height = H;
+      cv.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, W, H);
+      URL.revokeObjectURL(url);
+      resolve(cv.toDataURL('image/jpeg', 0.8));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(); };
+    img.src = url;
+  });
+}
+function recText(id) {
+  const ss = id === store.current ? state : store.sessions[id];
+  if (!ss) return '';
+  const last = ss.checkpoints && ss.checkpoints.length ? ss.checkpoints[ss.checkpoints.length - 1].g : 0;
+  return (last || ss.big || ss.reg || ss.grape) ? `기록 ${last}G` : '';
+}
+function buildHome() {
+  document.getElementById('cards').innerHTML = MODELS.map(m => {
+    const rec = recText(m.id);
+    const ph = photos[m.id];
+    return `<div class="card ${m.id === store.current && rec ? 'last' : ''} ${ph ? 'has-photo' : ''}" role="button" tabindex="0" data-id="${m.id}" style="--c1:${m.c1};--c2:${m.c2}">
+      <button class="cam" data-cam="${m.id}" aria-label="사진 넣기">📷</button>
+      <span class="cab" ${ph ? `style="background-image:linear-gradient(transparent 45%, #000c 88%), url(${ph})"` : ''}>
+        ${ph ? `<span class="emb-chip">${m.emblem}</span>` : `<span class="lamp">${m.emblem}</span>`}
+        <span class="recl ${rec ? '' : 'none'}">${rec ? '▶ ' + rec + ' 이어서' : '새로 시작'}</span>
+        <span class="plate"><span class="ko">${m.ko}</span><span class="jpn">${m.jp}</span></span>
+      </span>
+    </div>`;
+  }).join('');
+}
+function showHome() { save(); buildHome(); document.body.classList.add('at-home'); }
+function hideHome() { document.body.classList.remove('at-home'); }
+function setupEvents() {
+
+  document.getElementById('undoBtn').addEventListener('click', () => {
+    const last = state.history.pop();
+    if (!last) return;
+    state[last.key] = last.prev;
+    if (last.key === 'games') syncCheckpoints();
+    vibrate(25); save(); render();
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    vibrate(25);
+    if (confirm(`[${MODEL.ko}] 기록을 초기화할까요?\n이 기종의 게임 수와 모든 카운트가 0이 됩니다.\n(リセットしますか？)`)) {
+      state = emptyState(); sign = 1;
+      save(); render();
+    }
+  });
+
+  document.querySelectorAll('.mode[data-mode]').forEach(b => b.addEventListener('click', () => {
+    state.segMode = b.dataset.mode; vibrate(15); save(); render();
+  }));
+  document.getElementById('segTable').addEventListener('click', e => {
+    const tr = e.target.closest('tr.srow');
+    if (!tr) return;
+    const id = tr.dataset.id;
+    if (openRows.has(id)) openRows.delete(id); else openRows.add(id);
+    render();
+  });
+
+  document.getElementById('specBtn').addEventListener('click', () => openModal('specModal'));
+  document.getElementById('modelBtn').addEventListener('click', () => { vibrate(15); showHome(); });
+  document.getElementById('cards').addEventListener('click', e => {
+    const cam = e.target.closest('.cam');
+    if (cam) {
+      e.stopPropagation();
+      photoTarget = cam.dataset.cam;
+      vibrate(15);
+      if (photos[photoTarget]) {
+        setText('photoModel', MODEL_BY_ID[photoTarget].ko);
+        openModal('photoModal');
+      } else {
+        document.getElementById('photoIn').click();
+      }
+      return;
+    }
+    const c = e.target.closest('.card');
+    if (!c) return;
+    vibrate(25);
+    if (c.dataset.id !== store.current) switchModel(c.dataset.id);
+    hideHome();
+  });
+  document.getElementById('photoChange').addEventListener('click', () => {
+    document.getElementById('photoModal').classList.remove('open');
+    document.getElementById('photoIn').click();
+  });
+  document.getElementById('photoRemove').addEventListener('click', () => {
+    delete photos[photoTarget];
+    savePhotos();
+    document.getElementById('photoModal').classList.remove('open');
+    buildHome();
+  });
+  document.getElementById('photoIn').addEventListener('change', async e => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file || !photoTarget) return;
+    try {
+      photos[photoTarget] = await shrinkPhoto(file);
+      if (!savePhotos()) delete photos[photoTarget];
+      buildHome();
+    } catch (err) { alert('사진을 읽지 못했어요. 다른 사진으로 해 주세요.'); }
+  });
+  document.getElementById('detailBtn').addEventListener('click', () => openModal('detailModal'));
+  document.getElementById('editBtn').addEventListener('click', () => openModal('editModal'));
+  document.getElementById('gameBtn').addEventListener('click', () => openModal('editModal', 'games'));
+  document.getElementById('plus1000').addEventListener('click', () => {
+    const prev = state.games;
+    state.games = lastCheckpoint().g + 1000;
+    pushHistory('games', prev);
+    syncCheckpoints();
+    vibrate(30); save();
+    document.getElementById('editModal').classList.remove('open');
+    if (document.activeElement) document.activeElement.blur();
+    render();
+  });
+  document.getElementById('gamesCell').addEventListener('click', () => openModal('editModal', 'games'));
+  document.querySelectorAll('.modal').forEach(m => {
+    const close = () => { if (document.activeElement) document.activeElement.blur(); m.classList.remove('open'); };
+    m.addEventListener('click', e => { if (e.target === m) close(); });
+    m.querySelector('[data-close]').addEventListener('click', close);
+  });
+
+  document.getElementById('fullBtn').addEventListener('click', async () => {
+    try {
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen();
+      }
+    } catch (e) {}
+    const ok = await lockLandscape();
+    if (!ok) alert('이 브라우저에서는 자동 가로 고정이 안 됩니다.\n휴대폰의 자동 회전을 켜고 가로로 돌려 주세요.');
+  });
+}
+
+/* ---------- 시작 ---------- */
+load();
+save();
+buildSpecTable();
+setupPads();
+setupInputs();
+setupEvents();
+render();
+showHome();
+lockLandscape();
+
+/* 오프라인 저장 (인터넷 주소로 열었을 때만 동작) */
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
