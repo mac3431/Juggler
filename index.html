@@ -63,26 +63,46 @@
   .pill:disabled { opacity: .35; }
   .pill small { display: block; font-size: .58rem; font-weight: normal; margin-top: .1rem; }
 
-  .icons { display: flex; gap: .55rem; flex: none; }
-  .ibtn {
-    width: 2.7rem; height: 2.7rem; border-radius: 50%; border: 1px solid #000;
-    background: radial-gradient(circle at 50% 35%, #2e3033, #151617 75%);
-    box-shadow: 0 0 0 2px #2a2b2e, 0 2px 4px #000;
-    color: #34e6d6; font-size: 1.35rem; font-weight: bold; display: grid; place-items: center;
-    text-shadow: 0 0 .4rem #2de0d099;
+  .icons { display: flex; gap: .45rem; flex: none; }
+  .ibtn {   /* 유리 키 모양 버튼: 보라→민트 테두리 */
+    width: 3.5rem; height: 2.75rem; border-radius: .8rem; border: 1.5px solid transparent;
+    background:
+      linear-gradient(#26232d, #121116) padding-box,
+      linear-gradient(135deg, #b14cff, #2de0d0) border-box;
+    box-shadow: 0 2px 5px #000, inset 0 1px 0 #ffffff1a;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .12rem;
+    color: #e9dcff; position: relative; overflow: hidden;
   }
-  .ibtn svg { width: 1.3rem; height: 1.3rem; filter: drop-shadow(0 0 .25rem #2de0d099); }
-  .ibtn:active { filter: brightness(1.4); }
+  .ibtn::before {   /* 위쪽 반사광 */
+    content: ""; position: absolute; left: 8%; right: 8%; top: 2px; height: 40%; border-radius: .6rem .6rem 40% 40%;
+    background: linear-gradient(#ffffff1f, transparent); pointer-events: none;
+  }
+  .ibtn svg { width: 1.25rem; height: 1.25rem; filter: drop-shadow(0 0 .3rem #b14cff88); }
+  .ibtn .lb { font-size: .55rem; font-weight: bold; letter-spacing: .02em; color: #cdbbf0; line-height: 1; }
+  .ibtn:active { transform: scale(.94); filter: brightness(1.3); }
+  .ibtn.danger { background: linear-gradient(#2d2326, #161113) padding-box, linear-gradient(135deg, #ff6b8b, #ffb057) border-box; }
+  .ibtn.danger svg { filter: drop-shadow(0 0 .3rem #ff6b8b88); }
+  .ibtn.danger .lb { color: #ffc2cf; }
 
-  .pm { display: flex; flex: none; }
-  .pm button {
-    width: 2.7rem; height: 2.7rem; border-radius: 50%; border: 2px solid #1f8f84;
-    background: radial-gradient(circle at 50% 35%, #26282b, #121314 75%);
-    color: #2e6f69; font-size: 1.6rem; line-height: 1; display: grid; place-items: center;
+  .pm {   /* − / + 스위치 */
+    flex: none; display: flex; height: 2.75rem; padding: .2rem; border-radius: 1.4rem; gap: .2rem;
+    border: 1.5px solid transparent;
+    background: linear-gradient(#1a181f, #0f0e12) padding-box, linear-gradient(135deg, #b14cff, #2de0d0) border-box;
+    box-shadow: 0 2px 5px #000;
   }
-  .pm button + button { margin-left: -.2rem; }
-  .pm button.on { color: #c6fff8; border-color: #3ff3e0; box-shadow: 0 0 .7rem #2de0d0, inset 0 0 .4rem #2de0d066; }
-  .pm.minus-on button.on { border-color: #ff6b6b; color: #ffd0d0; box-shadow: 0 0 .7rem #ff5a5a, inset 0 0 .4rem #ff5a5a66; }
+  .pm button {
+    width: 2.6rem; border-radius: 1.2rem; border: none; background: transparent;
+    color: #6f6a7d; font-size: 1.5rem; font-weight: 900; line-height: 1; display: grid; place-items: center;
+    transition: background .15s, color .15s, box-shadow .15s;
+  }
+  .pm button.on {
+    color: #0b0b0c; background: linear-gradient(135deg, #7ff7ea, #2de0d0);
+    box-shadow: 0 0 .7rem #2de0d0aa, inset 0 1px 0 #ffffff88;
+  }
+  .pm.minus-on button.on {
+    color: #fff; background: linear-gradient(135deg, #ff8fa6, #ff4d6d);
+    box-shadow: 0 0 .7rem #ff4d6daa, inset 0 1px 0 #ffffff66;
+  }
 
   /* ===== MODE 줄 ===== */
   .modes { flex: none; display: grid; grid-template-columns: 1fr 1fr .9fr; gap: .55rem; height: 2.3rem; }
@@ -195,6 +215,17 @@
   .spec { width: 100%; border-collapse: collapse; font-size: .85rem; text-align: center; }
   .spec th, .spec td { padding: .25rem; border-bottom: 1px solid #2e3033; }
   .spec th { color: #9aa0a6; font-weight: normal; }
+  /* 확률표 크게 */
+  .sheet.big { width: 96%; max-height: 96%; padding: .7rem 1.2rem .8rem; display: flex; flex-direction: column; }
+  .sheet.big h2 { font-size: 1.2rem; margin-bottom: .3rem; }
+  .sheet.big .spec { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+  .sheet.big .spec th { font-size: .9rem; padding: .3rem; }
+  .sheet.big .spec td { padding: .38rem .3rem; font-weight: bold; }
+  .sheet.big .spec td:first-child { color: #e2a6ff; font-size: 1.15rem; }
+  .sheet.big .spec tr:nth-child(even) td { background: #ffffff07; }
+  .sheet.big .spec tr:last-child td { color: #7ff7ea; }
+  .sheet.big .note { font-size: .72rem; margin-top: .35rem; }
+  .sheet.big .close { height: 2.3rem; margin-top: .45rem; }
   .note { color: #80858c; font-size: .66rem; margin-top: .4rem; }
   .close.quick { margin-top: .5rem; background: #1b3a37; border-color: #2de0d0; color: #c6fff8; }
   .close {
@@ -335,13 +366,27 @@
       <button class="pill on" id="modelBtn"><span id="modelName">マイジャグラーⅥ</span><small id="modelSub">◀ 기종 선택으로</small></button>
     </div>
     <div class="icons">
-      <button class="ibtn" id="specBtn" title="확률표 (設定差)">i</button>
-      <button class="ibtn" id="detailBtn" title="상세 확률 (詳細)">%</button>
-      <button class="ibtn" id="editBtn" title="숫자 직접 입력 (数値入力)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2.5" width="14" height="19" rx="2"/><rect x="8" y="5.5" width="8" height="4" fill="currentColor" stroke="none"/><g fill="currentColor" stroke="none"><circle cx="9" cy="13" r="1.1"/><circle cx="12" cy="13" r="1.1"/><circle cx="15" cy="13" r="1.1"/><circle cx="9" cy="16.5" r="1.1"/><circle cx="12" cy="16.5" r="1.1"/><circle cx="15" cy="16.5" r="1.1"/></g></svg>
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+          <linearGradient id="ig" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2a6ff"/><stop offset="1" stop-color="#5ff2e4"/></linearGradient>
+          <linearGradient id="ir" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb3c4"/><stop offset="1" stop-color="#ffb057"/></linearGradient>
+        </defs>
+      </svg>
+      <button class="ibtn" id="specBtn" title="확률표 (設定差)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="url(#ig)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M9 4v16M3 14.8h18"/></svg>
+        <span class="lb">확률표</span>
       </button>
-      <button class="ibtn" id="resetBtn" title="초기화 (リセット)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M9 6V4h6v2M6.5 6l1 14h9l1-14M10 10v7M14 10v7"/></svg>
+      <button class="ibtn" id="detailBtn" title="상세 확률 (詳細)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="url(#ig)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5a8 8 0 0 1 5.5 5.5H15z"/></svg>
+        <span class="lb">상세</span>
+      </button>
+      <button class="ibtn" id="editBtn" title="숫자 직접 입력 (数値入力)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="url(#ig)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14 7.5l3 3"/><path d="M13 20h7"/></svg>
+        <span class="lb">입력</span>
+      </button>
+      <button class="ibtn danger" id="resetBtn" title="초기화 (リセット)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="url(#ir)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>
+        <span class="lb">초기화</span>
       </button>
     </div>
     <div class="pm" id="pm">
@@ -393,7 +438,7 @@
 
 <!-- 확률표 팝업 -->
 <div class="modal" id="specModal">
-  <div class="sheet">
+  <div class="sheet big">
     <h2>설정별 확률표 <span class="jp">(設定差)</span> · <span id="specModel"></span></h2>
     <table class="spec" id="specTable"></table>
     <div class="note" id="specNote"></div>
