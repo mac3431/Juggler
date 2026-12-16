@@ -240,6 +240,25 @@
   .inputs { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem; }
   .inputs label { display: flex; flex-direction: column; justify-content: flex-end; gap: .2rem; font-size: .72rem; color: #b8bcc2; }
   .inputs label.wide { grid-column: span 2; }
+  .kbdone, .kbplus { display: none; }
+
+  /* 키보드가 올라와 있을 때: 입력 창을 맨 위로 올리고 한 줄로 작게 */
+  body.kb .modal { align-items: flex-start; padding-top: .25rem; }
+  body.kb #editModal .sheet { width: 98%; padding: .35rem .6rem .45rem; border-radius: .7rem; }
+  body.kb #editModal h2, body.kb #editModal .note, body.kb #editModal #plus1000,
+  body.kb #editModal .close, body.kb #editModal .inputs .jp { display: none; }
+  body.kb #editModal .inputs { grid-template-columns: 1.7fr 1fr 1fr 1fr 1fr 1fr; gap: .4rem; align-items: end; }
+  body.kb #editModal .inputs label.wide { grid-column: auto; }
+  body.kb #editModal .inputs label { font-size: .8rem; gap: .1rem; }
+  body.kb #editModal .numin { height: 3rem; font-size: 1.6rem; }
+  body.kb #editModal .kbplus {
+    display: block; height: 3rem; border-radius: .6rem; font-weight: 900; font-size: .95rem;
+    border: 1.5px solid #2de0d0; background: #1b3a37; color: #c6fff8;
+  }
+  body.kb #editModal .kbdone {
+    display: block; height: 3rem; border: none; border-radius: .6rem; font-weight: 900; font-size: 1.05rem;
+    color: #0b0b0c; background: linear-gradient(135deg, #7ff7ea, #2de0d0); box-shadow: 0 0 .6rem #2de0d088;
+  }
   .numin {
     width: 100%; min-width: 0; height: 2.8rem; text-align: center; font-weight: bold; font-size: 1.5rem;
     font-variant-numeric: tabular-nums; background: #0d0e0f; color: #fff;
@@ -332,6 +351,23 @@
   .recl.none { color: #6b7076; text-shadow: none; font-weight: normal; }
   .card.last { box-shadow: 0 0 0 2px #3ff3e0, 0 0 1rem #2de0d099, 0 4px 10px #000a; }
 
+  /* ===== 새 버전 알림 ===== */
+  #updBar {
+    position: fixed; z-index: 30; top: .5rem; left: 50%; transform: translate(-50%, -150%);
+    display: flex; align-items: center; gap: .6rem; padding: .45rem .5rem .45rem 1rem; border-radius: 1.6rem;
+    border: 1.5px solid transparent;
+    background: linear-gradient(#1f1a27, #141119) padding-box, linear-gradient(135deg, #b14cff, #2de0d0) border-box;
+    box-shadow: 0 6px 20px #000c, 0 0 1rem #b14cff55; color: #f1e9ff; font-size: .9rem;
+    transition: transform .35s ease; white-space: nowrap;
+  }
+  #updBar.show { transform: translate(-50%, 0); }
+  #updBar b { color: #7ff7ea; }
+  #updBar button {
+    border: none; border-radius: 1.2rem; padding: .45rem 1rem; font-weight: 900; font-size: .9rem;
+    color: #0b0b0c; background: linear-gradient(135deg, #7ff7ea, #2de0d0); box-shadow: 0 0 .6rem #2de0d088;
+  }
+  #updBar button.later { background: transparent; color: #a99cc0; box-shadow: none; padding: .45rem .6rem; font-weight: bold; }
+
   /* ===== 세로 화면 안내 ===== */
   #rotate {
     position: fixed; inset: 0; z-index: 20; background: #0b0b0c;
@@ -349,6 +385,13 @@
 </style>
 </head>
 <body>
+
+<!-- 새 버전 알림 -->
+<div id="updBar" role="alert">
+  <span class="ut">✨ 새 버전 <b id="updVer"></b>이 있어요</span>
+  <button id="updGo">업데이트</button>
+  <button id="updLater" class="later">나중에</button>
+</div>
 
 <!-- 세로일 때 크게 보이는 안내 -->
 <div id="rotate">
@@ -485,6 +528,8 @@
       <label>포도 <span class="jp">ブドウ</span><input class="numin" data-key="grape" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off"></label>
       <label>BIG<input class="numin" data-key="big" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off"></label>
       <label>REG<input class="numin" data-key="reg" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off"></label>
+      <button class="kbplus" id="kbPlus1000">＋1000G</button>
+      <button class="kbdone" data-close-kb>완료</button>
     </div>
     <button class="close quick" id="plus1000">＋1000G 바로 입력 <span class="jp" id="plus1000To"></span></button>
     <div class="note">총 게임 수를 입력할 때마다 그 시점이 구간의 끝이 됩니다(예: 1000 → 2000 → 3000). 칸을 누르면 숫자 키패드가 나와요. 입력하면 바로 계산에 반영됩니다. 결과는 확률에 따른 추측이며 실제 설정을 보장하지 않습니다.</div>
@@ -497,7 +542,7 @@
    ★ 앱 버전 ★  고칠 때마다 숫자와 날짜를 올려 주세요.
    (sw.js 맨 위 CACHE 이름의 숫자도 같이 올리면 휴대폰에 새 버전이 확실히 반영됩니다)
    ========================================================= */
-const APP_VERSION = '1.0.2';
+const APP_VERSION = '1.1.2';
 const APP_DATE = '2026-12-17';
 
 /* =========================================================
@@ -620,8 +665,8 @@ function switchModel(id) {
 function vibrate(ms) { if (navigator.vibrate) navigator.vibrate(ms); }
 
 /* 되돌리기 기록 남기기: 바뀌기 전 값을 저장 */
-function pushHistory(key, prev) {
-  state.history.push({ key, prev });
+function pushHistory(key, prev, cp) {
+  state.history.push(cp ? { key, prev, cp: true } : { key, prev });
   if (state.history.length > 300) state.history.shift();
 }
 
@@ -660,6 +705,19 @@ function setupPads() {
 }
 
 /* ---------- 숫자 직접 입력 칸 ---------- */
+/* 입력 칸에 커서가 있으면 키보드가 올라온 것으로 보고 화면 배치를 바꿈 */
+let kbTimer = null;
+document.addEventListener('focusin', e => {
+  if (e.target.classList && e.target.classList.contains('numin')) { clearTimeout(kbTimer); document.body.classList.add('kb'); }
+});
+document.addEventListener('focusout', e => {
+  if (e.target.classList && e.target.classList.contains('numin')) {
+    clearTimeout(kbTimer);
+    kbTimer = setTimeout(() => {   // 다음 칸으로 옮겨 가는 중이면 그대로 둠
+      if (!(document.activeElement && document.activeElement.classList.contains('numin'))) document.body.classList.remove('kb');
+    }, 120);
+  }
+});
 function setupInputs() {
   document.querySelectorAll('.numin').forEach(input => {
     const key = input.dataset.key;
@@ -672,10 +730,18 @@ function setupInputs() {
       const digits = input.value.replace(/\D/g, '').slice(0, 6);
       if (input.value !== digits) input.value = digits;
       state[key] = digits === '' ? 0 : parseInt(digits, 10);
+      // 직접 입력한 BIG·REG·포도는 "지금 게임 수까지의 값"으로 보고 마지막 구간에도 바로 반영
+      if (key !== 'games') {
+        const lc = state.checkpoints[state.checkpoints.length - 1];
+        if (lc && lc.g === state.games) lc.c[key] = state[key];
+      }
       save(); render();
     });
     input.addEventListener('blur', () => {
-      if (state[key] !== startVal) pushHistory(key, startVal);
+      if (state[key] !== startVal) {
+        const lc = state.checkpoints[state.checkpoints.length - 1];
+        pushHistory(key, startVal, key !== 'games' && lc && lc.g === state.games);
+      }
       if (key === 'games' && state.games !== startVal) syncCheckpoints();
       input.value = state[key];
       save(); render();
@@ -684,7 +750,8 @@ function setupInputs() {
       if (e.key !== 'Enter') return;
       const all = [...document.querySelectorAll('#editModal .numin')];
       const next = all[all.indexOf(input) + 1];
-      if (next) next.focus(); else input.blur();
+      if (next) next.focus();
+      else { input.blur(); document.getElementById('editModal').classList.remove('open'); document.body.classList.remove('kb'); }
     });
   });
 }
@@ -832,8 +899,9 @@ function renderSegments() {
   let html = '<tr><th>구간 区間</th><th>BIG</th><th>REG</th><th>합산</th><th>포도</th><th>BIG·REG 최유력</th><th>포도 최유력</th></tr>';
   // 누적 (맨 위)
   const last = lastCheckpoint();
-  const total = Object.assign({ n: last.g, cnt: last.c }, calcBoth(last.c, last.g));
-  html += rowHtml(total, 'total', `<b>누적</b> 0~${last.g}`, 'total');
+  const nowC = currentCounts();
+  const total = Object.assign({ n: state.games, cnt: nowC }, calcBoth(nowC, state.games));
+  html += rowHtml(total, 'total', `<b>누적</b> 0~${state.games}`, 'total');
   // 구간 (최근 구간이 위)
   rows.slice().reverse().forEach(r => { html += rowHtml(r, 'seg:' + r.from + '-' + r.to, `${r.from + 1}~${r.to}`); });
   // 진행 중
@@ -861,21 +929,21 @@ function render() {
   const reg = state.reg;
 
   // LCD 숫자
-  // 횟수는 지금까지 누른 값, 확률(1/○○)은 마지막 총 게임 수 입력 시점 기준
-  const cp = lastCheckpoint();
+  // 확률(1/○○)은 지금 총 게임 수 기준 (BIG·REG·포도를 바꾸면 바로 반영)
   setText('vGames', n);
-  setText('vBig', big);    setText('pBig', fmtProb(cp.c.big, cp.g));
-  setText('vReg', reg);    setText('pReg', fmtProb(cp.c.reg, cp.g));
-  setText('vSum', big + reg); setText('pSum', fmtProb(cp.c.big + cp.c.reg, cp.g));
-  setText('vGrape', state.grape); setText('pGrape', fmtProb(cp.c.grape, cp.g, 2));
+  setText('vBig', big);    setText('pBig', fmtProb(big, n));
+  setText('vReg', reg);    setText('pReg', fmtProb(reg, n));
+  setText('vSum', big + reg); setText('pSum', fmtProb(big + reg, n));
+  setText('vGrape', state.grape); setText('pGrape', fmtProb(state.grape, n, 2));
 
   const allHits = big + reg + state.grape;
   document.getElementById('warn').style.display = (n && allHits > n) ? 'block' : 'none';
 
-  // 설정별 가능성: 마지막 총 게임 수 입력 시점 기준, BIG·REG / 포도 따로
+  // 설정별 가능성: 지금 총 게임 수와 지금까지의 횟수 기준, BIG·REG / 포도 따로
   const last = lastCheckpoint();
-  const resBonus = bayes('bonus', last.c, last.g);
-  const resGrape = bayes('grape', last.c, last.g);
+  const nowC = currentCounts();
+  const resBonus = bayes('bonus', nowC, n);
+  const resGrape = bayes('grape', nowC, n);
   const rowHtml = (cls, kind, sub, res) => {
     let bv = '<div class="big">—</div><div class="sm">입력 대기</div>';
     if (res) {
@@ -907,9 +975,8 @@ function render() {
   document.getElementById('tiles').innerHTML = th;
 
   const pc = pendingCounts();
-  const pendTxt = (pc.big || pc.reg || pc.grape)
-    ? ` · 그 뒤 BIG${pc.big}·REG${pc.reg}·포도${pc.grape}는 다음 입력 때 반영` : '';
-  setText('calcNote', (last.g ? `가능성은 ${last.g}G 입력 시점 기준` : '총 게임 수를 입력하면 계산') + pendTxt +
+  setText('calcNote', (n ? `지금 ${n}G 기준으로 계산` : '총 게임 수를 입력하면 계산') +
+    ((pc.big || pc.reg || pc.grape) ? ` · 버튼으로 센 BIG${pc.big}·REG${pc.reg}·포도${pc.grape}는 다음 게임 수 입력 때 다음 구간에 들어감` : '') +
     ` · 포도: ${MODEL.grapeSrc} · 추측이며 실제 설정을 보장하지 않음`);
   setText('gameHint', last.g ? `다음: ${(Math.floor(last.g / 1000) + 1) * 1000}G` : '총 게임 수 입력');
   setText('plus1000To', `→ ${last.g + 1000}G`);
@@ -1003,6 +1070,10 @@ function setupEvents() {
     if (!last) return;
     state[last.key] = last.prev;
     if (last.key === 'games') syncCheckpoints();
+    if (last.cp) {   // 직접 입력으로 마지막 구간까지 고쳤던 것이면 구간도 되돌림
+      const lc = state.checkpoints[state.checkpoints.length - 1];
+      if (lc && lc.g === state.games) lc.c[last.key] = last.prev;
+    }
     vibrate(25); save(); render();
   });
 
@@ -1070,6 +1141,7 @@ function setupEvents() {
   document.getElementById('detailBtn').addEventListener('click', () => openModal('detailModal'));
   document.getElementById('editBtn').addEventListener('click', () => openModal('editModal'));
   document.getElementById('gameBtn').addEventListener('click', () => openModal('editModal', 'games'));
+  document.getElementById('kbPlus1000').addEventListener('click', () => document.getElementById('plus1000').click());
   document.getElementById('plus1000').addEventListener('click', () => {
     const prev = state.games;
     state.games = lastCheckpoint().g + 1000;
@@ -1078,6 +1150,7 @@ function setupEvents() {
     vibrate(30); save();
     document.getElementById('editModal').classList.remove('open');
     if (document.activeElement) document.activeElement.blur();
+    document.body.classList.remove('kb');
     render();
   });
   document.getElementById('gamesCell').addEventListener('click', () => openModal('editModal', 'games'));
@@ -1087,6 +1160,8 @@ function setupEvents() {
     const close = () => { if (document.activeElement) document.activeElement.blur(); m.classList.remove('open'); };
     m.addEventListener('click', e => { if (e.target === m) close(); });
     m.querySelector('[data-close]').addEventListener('click', close);
+    const kbd = m.querySelector('[data-close-kb]');
+    if (kbd) kbd.addEventListener('click', () => { close(); document.body.classList.remove('kb'); });
   });
 
   document.getElementById('fullBtn').addEventListener('click', async () => {
@@ -1123,6 +1198,45 @@ document.addEventListener('selectstart', e => {
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
+
+/* ---------- 새 버전 확인 ----------
+   인터넷에 올라간 index.html 의 APP_VERSION 을 읽어서 지금 버전과 다르면 알림을 띄움.
+   확인 시점: 앱을 열고 3초 뒤, 앱이 다시 화면에 나타날 때, 30분마다 */
+let updDismissed = '';
+function newerThan(a, b) {   // a 가 b 보다 높은 버전이면 true
+  const pa = a.split('.').map(Number), pb = b.split('.').map(Number);
+  for (let i = 0; i < 3; i++) { if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) > (pb[i] || 0); }
+  return false;
+}
+async function checkUpdate() {
+  if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
+  if (!navigator.onLine) return;
+  try {
+    const res = await fetch('index.html?v=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) return;
+    const m = (await res.text()).match(/APP_VERSION\s*=\s*'([\d.]+)'/);
+    if (!m || !newerThan(m[1], APP_VERSION) || m[1] === updDismissed) return;
+    document.getElementById('updVer').textContent = 'v' + m[1];
+    document.getElementById('updBar').classList.add('show');
+  } catch (e) {}
+}
+document.getElementById('updGo').addEventListener('click', async () => {
+  vibrate(20);
+  document.getElementById('updGo').textContent = '받는 중…';
+  save();
+  try {
+    const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+    if (reg) await reg.update();
+  } catch (e) {}
+  location.reload();
+});
+document.getElementById('updLater').addEventListener('click', () => {
+  updDismissed = document.getElementById('updVer').textContent.slice(1);
+  document.getElementById('updBar').classList.remove('show');
+});
+setTimeout(checkUpdate, 3000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
+setInterval(checkUpdate, 30 * 60 * 1000);
 </script>
 </body>
 </html>
