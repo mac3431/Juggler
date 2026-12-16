@@ -269,6 +269,10 @@
   .home-head { flex: none; display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
   .home-title { font-size: 1.35rem; font-weight: 900; color: #c6fff8; text-shadow: 0 0 .6rem #2de0d088; }
   .home-sub { font-size: .75rem; color: #8f949a; }
+  .ver {
+    margin-left: auto; font-size: .7rem; font-weight: bold; color: #cdbbf0; white-space: nowrap;
+    padding: .15rem .55rem; border-radius: .8rem; border: 1px solid #b14cff66; background: #1a1420;
+  }
   .cards { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(2, 1fr); gap: .65rem; }
   .card {
     position: relative; overflow: hidden; border-radius: .9rem; border: 1px solid #000; padding: .35rem;
@@ -354,6 +358,7 @@
   <div class="home-head">
     <div class="home-title">저글러 설정 추측 <span class="jp">ジャグラー設定推測</span></div>
     <div class="home-sub">기종을 고르세요 · 機種を選択 · 기종마다 기록이 따로 저장돼요</div>
+    <div class="ver" id="verHome"></div>
   </div>
   <div class="cards" id="cards"></div>
 </div>
@@ -483,6 +488,13 @@
 </div>
 
 <script>
+/* =========================================================
+   ★ 앱 버전 ★  고칠 때마다 숫자와 날짜를 올려 주세요.
+   (sw.js 맨 위 CACHE 이름의 숫자도 같이 올리면 휴대폰에 새 버전이 확실히 반영됩니다)
+   ========================================================= */
+const APP_VERSION = '1.0.0';
+const APP_DATE = '2026-12-17';
+
 /* =========================================================
    ★ 기종별 확률표 (숫자는 모두 여기서만 고치면 됩니다) ★
    big / reg / grape : 설정1~6 의 "1/○○○" 의 ○○○ 부분
@@ -683,7 +695,7 @@ function buildSpecTable() {
   });
   document.getElementById('specTable').innerHTML = html;
   setText('specModel', `${MODEL.ko} ${MODEL.jp}`);
-  setText('specNote', `BIG·REG는 공표값. 포도(ブドウ)는 공표값이 없어 ${MODEL.grapeSrc}을 사용합니다.`);
+  setText('specNote', `BIG·REG는 공표값. 포도(ブドウ)는 공표값이 없어 ${MODEL.grapeSrc}을 사용합니다. · 앱 v${APP_VERSION}`);
 }
 
 /* ---------- 계산 ---------- */
@@ -977,6 +989,7 @@ function buildHome() {
   }).join('');
 }
 function showHome() { save(); buildHome(); document.body.classList.add('at-home'); }
+document.getElementById('verHome').textContent = `v${APP_VERSION} · ${APP_DATE}`;
 function hideHome() { document.body.classList.remove('at-home'); }
 function setupEvents() {
 
