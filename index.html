@@ -17,6 +17,9 @@
   @supports (height: 1svh) { html { font-size: clamp(8px, 3.1svh, 16px); } }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  /* 길게 눌러도 글자 선택·검색 팝업이 뜨지 않게 (입력 칸은 제외) */
+  html, body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  input, textarea { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
   body {
     margin: 0; height: 100vh; height: 100dvh; overflow: hidden;
     padding: .3rem max(.35rem, env(safe-area-inset-right)) .3rem max(.35rem, env(safe-area-inset-left));
@@ -135,6 +138,8 @@
   }
   .lcell .prob { font-family: "Consolas", "Courier New", monospace; font-weight: bold; font-style: italic; font-size: 1.05rem; }
   .lcell .sub { font-size: .6rem; color: #4a4d42; white-space: nowrap; margin-top: .1rem; }
+  .lcell.tap { cursor: pointer; border-radius: .3rem; }
+  .lcell.tap:active, .lcell.games:active { background: #0000000f; }
   .lcell.games { cursor: pointer; border-right: 1px dashed #7d816f; }
   .lcell.games .num { font-size: 2.7rem; }
   .lcell.games .lab { font-size: .85rem; }
@@ -417,10 +422,10 @@
         <div class="sub">눌러서 입력 · タップで入力</div>
         <div class="warn" id="warn">⚠ 카운트 &gt; 게임 수</div>
       </div>
-      <div class="lcell"><div class="lab"><span class="dot" style="background:#a72d57"></span><b>BIG</b></div><div class="num" id="vBig">0</div><div class="prob" id="pBig">1/0.0</div></div>
-      <div class="lcell"><div class="lab"><span class="dot" style="background:#23864e"></span><b>REG</b></div><div class="num" id="vReg">0</div><div class="prob" id="pReg">1/0.0</div></div>
+      <div class="lcell tap" data-edit="big"><div class="lab"><span class="dot" style="background:#a72d57"></span><b>BIG</b></div><div class="num" id="vBig">0</div><div class="prob" id="pBig">1/0.0</div><div class="sub">눌러서 입력</div></div>
+      <div class="lcell tap" data-edit="reg"><div class="lab"><span class="dot" style="background:#23864e"></span><b>REG</b></div><div class="num" id="vReg">0</div><div class="prob" id="pReg">1/0.0</div><div class="sub">눌러서 입력</div></div>
       <div class="lcell"><div class="lab"><b>合算</b> 합산</div><div class="num" id="vSum">0</div><div class="prob" id="pSum">1/0.0</div><div class="sub">BIG+REG</div></div>
-      <div class="lcell"><div class="lab"><span class="dot" style="background:#2f78ad"></span><b>ブドウ</b> 포도</div><div class="num" id="vGrape">0</div><div class="prob" id="pGrape">1/0.00</div><div class="sub" id="grapeSub">※해석값</div></div>
+      <div class="lcell tap" data-edit="grape"><div class="lab"><span class="dot" style="background:#2f78ad"></span><b>ブドウ</b> 포도</div><div class="num" id="vGrape">0</div><div class="prob" id="pGrape">1/0.00</div><div class="sub" id="grapeSub">※해석값</div></div>
     </div>
     <div class="lcd-res" id="lcdRes"></div>
 
@@ -492,7 +497,7 @@
    ★ 앱 버전 ★  고칠 때마다 숫자와 날짜를 올려 주세요.
    (sw.js 맨 위 CACHE 이름의 숫자도 같이 올리면 휴대폰에 새 버전이 확실히 반영됩니다)
    ========================================================= */
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.0.2';
 const APP_DATE = '2026-12-17';
 
 /* =========================================================
@@ -846,7 +851,7 @@ function render() {
   const n = state.games;
   setText('modelName', MODEL.jp);
   setText('modelSub', `◀ ${MODEL.ko} · 기종 선택으로`);
-  setText('grapeSub', MODEL.tmp ? '※임시 값' : '※해석값');
+  setText('grapeSub', (MODEL.tmp ? '※임시 값' : '※해석값') + ' · 눌러서 입력');
   document.title = `${MODEL.ko} (${MODEL.jp}) 설정 추측`;
   document.querySelectorAll('.numin').forEach(input => {
     if (document.activeElement !== input) input.value = state[input.dataset.key];
@@ -1076,6 +1081,8 @@ function setupEvents() {
     render();
   });
   document.getElementById('gamesCell').addEventListener('click', () => openModal('editModal', 'games'));
+  document.querySelectorAll('.lcell[data-edit]').forEach(c =>
+    c.addEventListener('click', () => { vibrate(15); openModal('editModal', c.dataset.edit); }));
   document.querySelectorAll('.modal').forEach(m => {
     const close = () => { if (document.activeElement) document.activeElement.blur(); m.classList.remove('open'); };
     m.addEventListener('click', e => { if (e.target === m) close(); });
@@ -1103,6 +1110,14 @@ setupEvents();
 render();
 showHome();
 lockLandscape();
+
+/* 길게 누를 때 뜨는 메뉴(복사·검색 등) 막기 (입력 칸은 제외) */
+document.addEventListener('contextmenu', e => {
+  if (!e.target.closest('input, textarea')) e.preventDefault();
+});
+document.addEventListener('selectstart', e => {
+  if (!e.target.closest || !e.target.closest('input, textarea')) e.preventDefault();
+});
 
 /* 오프라인 저장 (인터넷 주소로 열었을 때만 동작) */
 if ('serviceWorker' in navigator && location.protocol === 'https:') {

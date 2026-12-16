@@ -2,8 +2,8 @@
    - 인터넷이 되면: 항상 최신 파일을 받아서 보여 주고, 사본을 저장
    - 인터넷이 안 되면: 저장해 둔 사본으로 열림
    파일을 고쳐 올리면 다음에 열 때 자동으로 새 버전이 보입니다. */
-// 앱 버전 1.0.0 (index.html 의 APP_VERSION 과 맞춰 주세요)
-const CACHE = 'juggler-app-1.0.0';
+// 앱 버전 1.0.2 (index.html 의 APP_VERSION 과 맞춰 주세요)
+const CACHE = 'juggler-app-1.0.2';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
